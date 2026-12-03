@@ -1,0 +1,16 @@
+{
+  "name": "genidee",
+  "version": "0.1.0",
+  "description": "GeniDée — Plateforme de maturation et standardisation de projets (MVP)",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "seed": "node server/seed.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "pdfkit": "^0.15.0"
+  }
+}
