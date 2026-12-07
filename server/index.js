@@ -1,5 +1,6 @@
 // GeniDée — MVP serveur
 // Plateforme de maturation & standardisation de projets.
+import "./env.js"; // d'abord : charge .env avant que ai.js lise process.env
 import express from "express";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

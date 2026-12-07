@@ -1,5 +1,6 @@
 // Démo instantanée : compte + projets + espace prestataire.
 //   npm run seed   (puis npm start)
+import "./env.js"; // charge .env avant storage.js (DATA_DIR)
 import { store, uid, now } from "./storage.js";
 import { hashPassword } from "./auth.js";
 import { fieldsForDomain } from "./schema.js";
