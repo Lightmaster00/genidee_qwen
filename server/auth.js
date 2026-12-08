@@ -1,19 +1,25 @@
-// Auth MVP : e-mail + mot de passe (hash SHA-256 salé), session cookie.
+// Auth MVP : e-mail + mot de passe (scrypt salé), session cookie.
 // V2 : SSO SAML/OIDC (plan Enterprise).
 import crypto from "node:crypto";
 import { store, uid, now } from "./storage.js";
 
 const SESSION_TTL = 30 * 24 * 3600 * 1000; // 30 jours
 
+// scrypt rend une attaque par force brute coûteuse, contrairement à un SHA-256 seul.
+// Les comptes créés avant (hash SHA-256 sans préfixe) restent vérifiables.
 export function hashPassword(password, salt) {
   const s = salt || crypto.randomBytes(16).toString("hex");
-  const hash = crypto.createHash("sha256").update(s + String(password)).digest("hex");
+  const hash = "scrypt:" + crypto.scryptSync(String(password), s, 64).toString("hex");
   return { salt: s, hash };
 }
 
 export function verifyPassword(password, { salt, hash }) {
-  const candidate = crypto.createHash("sha256").update(salt + String(password)).digest("hex");
-  return crypto.timingSafeEqual(Buffer.from(candidate), Buffer.from(hash));
+  const candidate = hash.startsWith("scrypt:")
+    ? "scrypt:" + crypto.scryptSync(String(password), salt, 64).toString("hex")
+    : crypto.createHash("sha256").update(salt + String(password)).digest("hex");
+  const a = Buffer.from(candidate);
+  const b = Buffer.from(hash);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
 export function issueSession(userId) {
@@ -37,7 +43,12 @@ export function parseCookies(req) {
   for (const part of raw.split(";")) {
     const i = part.indexOf("=");
     if (i < 0) continue;
-    out[part.slice(0, i).trim()] = decodeURIComponent(part.slice(i + 1).trim());
+    const value = part.slice(i + 1).trim();
+    try {
+      out[part.slice(0, i).trim()] = decodeURIComponent(value);
+    } catch {
+      out[part.slice(0, i).trim()] = value; // cookie mal encodé : gardé tel quel plutôt qu'une erreur 500
+    }
   }
   return out;
 }
