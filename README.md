@@ -93,7 +93,7 @@ GET  /api/shares/:token  (+ /comments, /sections)   vue receveur
 ## Limites connues du MVP (volontaires)
 
 - Stockage JSON fichier : OK pour 1 instance / démo ; pas de multi-process.
-- Auth SHA-256 salé + session cookie : pour la V2, bcrypt/argon2 + refresh tokens.
+- Auth scrypt salé + session cookie : pour la V2, refresh tokens.
 - Détection de domaine heuristique : à renforcer avec le LLM en V2 (l'accroc est déjà prêt dans `ai.js`).
 - Pas de streaming des générations (les temps de génération sont < 5 s en local ; ajouter le SSE en V2 si LLM cloud).
 - Un seul lien de partage par projet (suffisant MVP ; V2 : multi-liens).
